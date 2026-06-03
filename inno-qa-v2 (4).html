@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inno Supps — QA Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #1e1e24;
+    --border: #2a2a34;
+    --border2: #33333f;
+    --accent: #6c63ff;
+    --accent2: #4ade80;
+    --accent3: #f59e0b;
+    --danger: #ef4444;
+    --text: #e8e8f0;
+    --text2: #9898b0;
+    --text3: #5a5a70;
+    --pill-bg: #25252f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  /* ─── TOPBAR ─── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .logo { font-weight: 700; font-size: 15px; letter-spacing: -0.3px; color: var(--text); }
+  .logo span { color: var(--accent); }
+  .version-badge { font-family: 'DM Mono', monospace; font-size: 10px; background: var(--pill-bg); border: 1px solid var(--border2); color: var(--text3); padding: 2px 7px; border-radius: 99px; }
+  .topbar-tabs { display: flex; gap: 4px; }
+  .tab-btn { padding: 6px 14px; border-radius: 8px; border: none; background: transparent; color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .tab-btn:hover { background: var(--surface2); color: var(--text); }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .queue-count { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); }
+  .queue-count span { color: var(--accent2); font-weight: 600; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .btn-primary:hover { background: #7c75ff; transform: translateY(-1px); }
+  .btn-secondary { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; background: transparent; color: var(--text2); border: 1px solid var(--border2); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .btn-secondary:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+  /* ─── VIEWS ─── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ─── QUICK-ADD MODAL ─── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 16px; width: 560px; max-width: calc(100vw - 32px); max-height: 90vh; overflow-y: auto; padding: 28px; animation: slideUp 0.2s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .modal-title { font-size: 17px; font-weight: 600; }
+  .modal-close { background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+  .modal-close:hover { background: var(--surface2); color: var(--text); }
+
+  /* ─── FORM ELEMENTS ─── */
+  .field-group { margin-bottom: 16px; }
+  .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .field-label .optional { font-weight: 400; color: var(--text3); text-transform: none; letter-spacing: 0; font-size: 11px; }
+  .field-input, .field-select, .field-textarea { width: 100%; padding: 9px 12px; background: var(--bg); border: 1px solid var(--border2); border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; transition: border-color 0.15s; }
+  .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--accent); }
+  .field-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239898b0' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+  .field-select option { background: var(--surface2); }
+  .field-textarea { resize: vertical; min-height: 64px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* pill toggle groups */
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border2); background: transparent; color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.12s; }
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pill.selected-green { background: var(--accent2); border-color: var(--accent2); color: #000; }
+
+  /* avatar pills */
+  .avatar-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 6px; border-radius: 99px; border: 1px solid var(--border2); background: transparent; color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.12s; }
+  .avatar-pill:hover { border-color: var(--accent); color: var(--text); }
+  .avatar-pill.selected { border-color: var(--accent); background: rgba(108,99,255,0.15); color: var(--text); }
+  .avatar-circle { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; flex-shrink: 0; }
+
+  /* url list */
+  .url-list { display: flex; flex-direction: column; gap: 6px; }
+  .url-row { display: flex; gap: 6px; }
+  .url-row .field-input { flex: 1; }
+  .url-remove { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; padding: 4px 6px; border-radius: 4px; transition: color 0.12s; line-height: 1; }
+  .url-remove:hover { color: var(--danger); }
+  .add-url-btn { margin-top: 4px; background: none; border: 1px dashed var(--border2); color: var(--text3); font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 5px 10px; border-radius: 6px; cursor: pointer; transition: all 0.12s; }
+  .add-url-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+  /* ─── QUEUE CARDS ─── */
+  .queue-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .queue-section-title { font-size: 18px; font-weight: 600; }
+  .queue-section-sub { font-size: 13px; color: var(--text2); }
+  .queue-grid { display: flex; flex-direction: column; gap: 10px; }
+  .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: all 0.15s; position: relative; }
+  .qa-card:hover { border-color: var(--border2); background: var(--surface2); }
+  .qa-card.done { opacity: 0.6; }
+  .card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .card-icon.product { background: rgba(108,99,255,0.15); }
+  .card-icon.collection { background: rgba(74,222,128,0.12); }
+  .card-icon.email { background: rgba(245,158,11,0.12); }
+  .card-body { flex: 1; min-width: 0; }
+  .card-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .card-url { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+  .tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+  .tag-purple { background: rgba(108,99,255,0.2); color: #a8a3ff; }
+  .tag-green { background: rgba(74,222,128,0.15); color: #4ade80; }
+  .tag-amber { background: rgba(245,158,11,0.15); color: #f59e0b; }
+  .tag-red { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .tag-gray { background: var(--pill-bg); color: var(--text2); }
+  .card-assignees { display: flex; gap: -4px; }
+  .mini-avatar { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--surface); display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; color: #fff; margin-left: -4px; }
+  .mini-avatar:first-child { margin-left: 0; }
+  .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn { background: none; border: none; color: var(--text3); cursor: pointer; padding: 6px; border-radius: 6px; transition: all 0.12s; font-size: 14px; }
+  .icon-btn:hover { background: var(--surface2); color: var(--text); }
+  .icon-btn.danger:hover { color: var(--danger); }
+  .progress-bar-wrap { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--border); border-radius: 0 0 12px 12px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--accent2); transition: width 0.3s; }
+
+  /* empty state */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 20px; text-align: center; }
+  .empty-icon { font-size: 40px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+
+  /* ─── CHECKLIST VIEW ─── */
+  .checklist-view { display: none; }
+  .checklist-view.active { display: block; }
+  .checklist-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+  .checklist-header-left { flex: 1; }
+  .checklist-breadcrumb { font-size: 12px; color: var(--text3); margin-bottom: 6px; cursor: pointer; }
+  .checklist-breadcrumb:hover { color: var(--accent); }
+  .checklist-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .checklist-sub { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+  .checklist-header-right { display: flex; gap: 8px; align-items: center; }
+  .progress-circle { width: 56px; height: 56px; position: relative; flex-shrink: 0; }
+  .progress-circle svg { transform: rotate(-90deg); }
+  .progress-circle-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 600; }
+  .quick-links { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .quick-link { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; font-size: 12px; color: var(--text2); text-decoration: none; transition: all 0.12s; }
+  .quick-link:hover { border-color: var(--accent); color: var(--text); }
+  .section-group { margin-bottom: 24px; }
+  .section-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .section-group-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; border-radius: 8px; transition: background 0.12s; cursor: pointer; }
+  .check-item:hover { background: var(--surface2); }
+  .check-item.checked { opacity: 0.5; }
+  .check-item.checked .check-label { text-decoration: line-through; }
+  .check-box { width: 18px; height: 18px; border: 2px solid var(--border2); border-radius: 5px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.12s; }
+  .check-item.checked .check-box { background: var(--accent2); border-color: var(--accent2); }
+  .check-tick { display: none; color: #000; font-size: 11px; font-weight: 700; }
+  .check-item.checked .check-tick { display: block; }
+  .check-label { font-size: 13px; line-height: 1.4; flex: 1; }
+  .check-note { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .issue-flag { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 7px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 6px; font-size: 11px; color: #ef4444; cursor: pointer; }
+  .issue-flag:hover { background: rgba(239,68,68,0.2); }
+
+  /* notes area */
+  .notes-area { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+  .notes-area textarea { width: 100%; background: transparent; border: none; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; resize: none; outline: none; min-height: 72px; }
+  .notes-area textarea::placeholder { color: var(--text3); }
+
+  /* mark done bar */
+  .done-bar { position: sticky; bottom: 16px; display: flex; justify-content: center; }
+  .done-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; background: var(--accent2); color: #000; border: none; border-radius: 99px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 32px rgba(74,222,128,0.3); transition: all 0.15s; }
+  .done-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(74,222,128,0.4); }
+  .done-btn.undo { background: var(--pill-bg); color: var(--text2); box-shadow: none; }
+
+  /* ─── FILTERS ─── */
+  .filters-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+  .filter-pill { padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border2); background: transparent; color: var(--text2); font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.12s; }
+  .filter-pill:hover { border-color: var(--accent); color: var(--text); }
+  .filter-pill.active { background: var(--pill-bg); border-color: var(--border2); color: var(--text); }
+  .filter-search { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; margin-left: auto; width: 200px; }
+  .filter-search:focus { border-color: var(--accent); }
+  .filter-search::placeholder { color: var(--text3); }
+
+  /* ─── COMPLETED LOG ─── */
+  .log-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .log-card + .log-card { margin-top: 6px; }
+  .log-icon { font-size: 18px; opacity: 0.5; }
+  .log-body { flex: 1; min-width: 0; }
+  .log-name { font-size: 13px; font-weight: 500; }
+  .log-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .log-badge { font-family: 'DM Mono', monospace; font-size: 10px; padding: 2px 8px; background: rgba(74,222,128,0.12); color: var(--accent2); border-radius: 99px; flex-shrink: 0; }
+
+  /* ─── ATTACHMENTS ─── */
+  .attachments-area { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .attachments-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .attachments-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+  .attach-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; background: transparent; border: 1px dashed var(--border2); color: var(--text3); border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; transition: all 0.12s; }
+  .attach-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .attach-list { display: flex; flex-direction: column; gap: 6px; }
+  .attach-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; transition: border-color 0.12s; }
+  .attach-item:hover { border-color: var(--border2); }
+  .attach-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--surface2); }
+  .attach-thumb-icon { width: 36px; height: 36px; border-radius: 6px; background: var(--pill-bg); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .attach-info { flex: 1; min-width: 0; }
+  .attach-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .attach-meta { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .attach-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .attach-drop-zone { border: 2px dashed var(--border2); border-radius: 10px; padding: 20px; text-align: center; color: var(--text3); font-size: 12px; transition: all 0.15s; cursor: pointer; }
+  .attach-drop-zone.drag-over { border-color: var(--accent); background: rgba(108,99,255,0.05); color: var(--accent); }
+  .attach-drop-zone-icon { font-size: 24px; margin-bottom: 6px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .topbar { padding: 0 16px; }
+    .main { padding: 20px 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .filter-search { width: 100%; margin-left: 0; }
+    .topbar-tabs .tab-btn { padding: 5px 10px; font-size: 12px; }
+    .queue-count { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── TOPBAR ─── -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">Inno<span>QA</span></div>
+    <div class="version-badge">v2.0</div>
+  </div>
+  <div class="topbar-tabs">
+    <button class="tab-btn active" onclick="switchTab('queue')">Queue</button>
+    <button class="tab-btn" onclick="switchTab('completed')">Completed</button>
+  </div>
+  <div class="topbar-right">
+    <div class="queue-count">Queue: <span id="queueCount">0</span></div>
+    <button class="btn-secondary" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn-primary" onclick="openModal()">+ New QA Task</button>
+  </div>
+</div>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+  <!-- QUEUE VIEW -->
+  <div class="view active" id="view-queue">
+    <div class="queue-section-header">
+      <div>
+        <div class="queue-section-title" id="queueHeading">QA Queue</div>
+        <div class="queue-section-sub" id="queueSub">0 items in queue</div>
+      </div>
+    </div>
+    <div class="filters-bar">
+      <button class="filter-pill active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-pill" onclick="setFilter('product', this)">📦 Product</button>
+      <button class="filter-pill" onclick="setFilter('collection', this)">🗂 Collection</button>
+      <button class="filter-pill" onclick="setFilter('email', this)">✉️ Email</button>
+      <input class="filter-search" type="text" placeholder="Search..." id="searchInput" oninput="renderQueue()"/>
+    </div>
+    <div class="queue-grid" id="queueGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">No QA tasks yet</div>
+      <div class="empty-sub">Click "+ New QA Task" to add a page to the queue</div>
+      <button class="btn-primary" onclick="openModal()">+ New QA Task</button>
+    </div>
+  </div>
+
+  <!-- COMPLETED VIEW -->
+  <div class="view" id="view-completed">
+    <div class="queue-section-header">
+      <div>
+        <div class="queue-section-title">Completed Log</div>
+        <div class="queue-section-sub" id="completedSub">0 completed</div>
+      </div>
+    </div>
+    <div id="completedLog"></div>
+    <div class="empty-state" id="emptyCompleted" style="display:none;">
+      <div class="empty-icon">✅</div>
+      <div class="empty-title">No completed tasks</div>
+      <div class="empty-sub">Completed QA sessions will appear here</div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST VIEW -->
+  <div class="checklist-view" id="checklistView">
+    <div class="checklist-header">
+      <div class="checklist-header-left">
+        <div class="checklist-breadcrumb" onclick="backToQueue()">← Back to Queue</div>
+        <div class="checklist-title" id="clTitle">—</div>
+        <div class="checklist-sub" id="clMeta">—</div>
+      </div>
+      <div class="checklist-header-right">
+        <div class="progress-circle">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="22" fill="none" stroke="#2a2a34" stroke-width="4"/>
+            <circle cx="28" cy="28" r="22" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"
+              stroke-dasharray="138.2" id="progressArc" stroke-dashoffset="138.2"/>
+          </svg>
+          <div class="progress-circle-text" id="progressPct">0%</div>
+        </div>
+        <button class="btn-secondary" onclick="openEditModal()">✏ Edit</button>
+      </div>
+    </div>
+    <div class="quick-links">
+      <a href="https://docs.google.com/document/d/18JKEgWrE2cENbBcWvXd_ocRz9-QRh6MDdq69MrcMgx8/edit?tab=t.0" target="_blank" class="quick-link">📋 Common Errors</a>
+      <a href="https://drive.google.com/file/d/1EbHCi1BbFckZ4QccNPrdom5pCIO4NXiE/view?usp=sharing" target="_blank" class="quick-link">📄 Common Errors PDF</a>
+      <a href="https://www.innosupps.com/pages/cart-debug" target="_blank" class="quick-link">🛒 Cart Debug</a>
+      <a href="https://drive.google.com/file/d/1BOBcpjws1FUmwPnkI6bHtJIpJSsE0sy6/view?usp=sharing" target="_blank" class="quick-link">📄 Cart Debug Guide</a>
+      <a id="clPageLink" href="#" target="_blank" class="quick-link" style="display:none;">🔗 Live Page</a>
+    </div>
+    <div class="quick-links" id="clRefLinks" style="display:none; margin-top:-10px; padding-top:0;"></div>
+    <div id="checklistItems"></div>
+    <div class="notes-area">
+      <div class="field-label" style="margin-bottom:8px;">Notes / Issues</div>
+      <textarea id="clNotes" placeholder="Log any issues, bugs, or notes here…" oninput="saveNotes()"></textarea>
+    </div>
+
+    <!-- ATTACHMENTS -->
+    <div class="attachments-area">
+      <div class="attachments-header">
+        <div class="attachments-title">📎 Attachments</div>
+        <button class="attach-btn" onclick="document.getElementById('attachInput').click()">+ Add File</button>
+        <input type="file" id="attachInput" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip" style="display:none" onchange="handleFileSelect(event)"/>
+      </div>
+      <div class="attach-list" id="attachList">
+        <div class="attach-drop-zone" id="attachDropZone" onclick="document.getElementById('attachInput').click()">
+          <div class="attach-drop-zone-icon">📁</div>
+          <div>Drop files here or click to upload</div>
+          <div style="margin-top:4px;font-size:11px;">Images, PDFs, docs, spreadsheets</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="done-bar">
+      <button class="done-btn" id="doneBtn" onclick="toggleDone()">✓ Mark as Complete</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ─── NEW TASK MODAL ─── -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">New QA Task</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <!-- Required -->
+    <div class="field-group">
+      <label class="field-label">Page / Product Name <span style="color:var(--danger)">*</span></label>
+      <input class="field-input" id="fName" placeholder="e.g. Inno Shred GLP-1 Product Page" required/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Live Page URL <span style="color:var(--danger)">*</span></label>
+      <input class="field-input" id="fUrl" placeholder="https://innosupps.com/products/..."/>
+    </div>
+
+    <!-- Quick selects -->
+    <div class="form-row">
+      <div class="field-group">
+        <label class="field-label">Checklist Type</label>
+        <div class="pill-group" id="typeGroup">
+          <button class="pill selected" onclick="selectPill('typeGroup', this)" data-val="product">📦 Product</button>
+          <button class="pill" onclick="selectPill('typeGroup', this)" data-val="collection">🗂 Collection</button>
+          <button class="pill" onclick="selectPill('typeGroup', this)" data-val="email">✉️ Email</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Owner <span class="optional">(optional)</span></label>
+        <select class="field-select" id="fOwner">
+          <option value="">— select —</option>
+          <option>Performance Marketing</option>
+          <option>Retention</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Traffic Sources -->
+    <div class="field-group">
+      <label class="field-label">Traffic Source <span class="optional">(optional)</span></label>
+      <div class="pill-group" id="trafficGroup">
+        <button class="pill" onclick="togglePill(this)" data-val="Storefront">Storefront</button>
+        <button class="pill" onclick="togglePill(this)" data-val="Facebook">Facebook</button>
+        <button class="pill" onclick="togglePill(this)" data-val="Google">Google</button>
+        <button class="pill" onclick="togglePill(this)" data-val="Email">Email</button>
+        <button class="pill" onclick="togglePill(this)" data-val="SMS">SMS</button>
+        <button class="pill" onclick="togglePill(this)" data-val="TikTok">TikTok</button>
+        <button class="pill" onclick="togglePill(this)" data-val="Postcard">Postcard</button>
+        <button class="pill" onclick="togglePill(this)" data-val="TV">TV</button>
+        <button class="pill" onclick="togglePill(this)" data-val="YouTube">YouTube</button>
+      </div>
+    </div>
+
+    <!-- Team -->
+    <div class="form-row">
+      <div class="field-group">
+        <label class="field-label">🎨 Designer <span class="optional">(optional)</span></label>
+        <div class="pill-group" id="designerGroup">
+          <button class="avatar-pill" onclick="toggleAvatar(this, 'designerGroup')" data-val="Julina"><div class="avatar-circle" style="background:#6c63ff">JU</div> Julina</button>
+          <button class="avatar-pill" onclick="toggleAvatar(this, 'designerGroup')" data-val="Maulik"><div class="avatar-circle" style="background:#06b6d4">MA</div> Maulik</button>
+          <button class="avatar-pill" onclick="toggleAvatar(this, 'designerGroup')" data-val="Manish"><div class="avatar-circle" style="background:#8b5cf6">MN</div> Manish</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">💻 Dev QA <span class="optional">(optional)</span></label>
+        <div class="pill-group" id="devGroup">
+          <button class="avatar-pill" onclick="toggleAvatar(this, 'devGroup')" data-val="Dhruv"><div class="avatar-circle" style="background:#f59e0b">DH</div> Dhruv</button>
+          <button class="avatar-pill" onclick="toggleAvatar(this, 'devGroup')" data-val="Vivek"><div class="avatar-circle" style="background:#ef4444">VI</div> Vivek</button>
+          <button class="avatar-pill" onclick="toggleAvatar(this, 'devGroup')" data-val="Kezia"><div class="avatar-circle" style="background:#4ade80">KE</div> Kezia</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ref links (collapsed) -->
+    <div class="field-group">
+      <label class="field-label">Reference Links <span class="optional">(optional)</span></label>
+      <div class="url-list" id="urlList">
+        <div class="url-row">
+          <input class="field-input" placeholder="https://docs.google.com/..."/>
+          <button class="url-remove" onclick="removeUrl(this)">×</button>
+        </div>
+      </div>
+      <button class="add-url-btn" onclick="addUrl()">+ Add link</button>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveTask()">Start QA →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── EDIT MODAL ─── -->
+<div class="modal-overlay" id="editOverlay" onclick="handleEditOverlayClick(event)">
+  <div class="modal" id="editModal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Task</div>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Page / Product Name</label>
+      <input class="field-input" id="eName"/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Live Page URL</label>
+      <input class="field-input" id="eUrl"/>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <label class="field-label">Owner</label>
+        <select class="field-select" id="eOwner">
+          <option value="">— select —</option>
+          <option>Performance Marketing</option>
+          <option>Retention</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Date Added</label>
+        <input class="field-input" id="eDate" type="date"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────
+const DATA_VERSION = 'v2.2-attachments';
+let tasks = [];
+// Force reseed if version doesn't match (clears stale single-item data)
+if (localStorage.getItem('innoqa_version') !== DATA_VERSION) {
+  localStorage.removeItem('innoqa_tasks');
+}
+tasks = JSON.parse(localStorage.getItem('innoqa_tasks') || '[]');
+let activeTaskId = null;
+let activeFilter = 'all';
+
+function save() {
+  localStorage.setItem('innoqa_tasks', JSON.stringify(tasks));
+  localStorage.setItem('innoqa_version', DATA_VERSION);
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+// ─── CHECKLISTS ──────────────────────────────────────────────────────────
+const CHECKLISTS = {
+  product: [
+    { section: 'Page Load & Layout', items: [
+      { label: 'Page loads without errors (no 404, 500)', note: 'Check console for JS errors' },
+      { label: 'Hero image loads on desktop & mobile' },
+      { label: 'Page title & meta description are correct' },
+      { label: 'Breadcrumbs are correct' },
+      { label: 'Page speed acceptable (< 4s)' },
+    ]},
+    { section: 'Product Info', items: [
+      { label: 'Product name, tagline, and copy are correct' },
+      { label: 'All product images load (main + gallery)' },
+      { label: 'Variants (size/flavor) display and select correctly' },
+      { label: 'Price displays correctly (sale price if applicable)' },
+      { label: 'Compare-at price / savings shown when on sale' },
+      { label: 'Reviews section loads and shows correctly' },
+    ]},
+    { section: 'Add to Cart & Checkout', items: [
+      { label: 'Add to Cart button works' },
+      { label: 'Cart count updates correctly' },
+      { label: 'CartRush checkout loads at secure.innosupps.com' },
+      { label: 'Correct product + variant in cart' },
+      { label: 'Rebuy pre-purchase upsell shows (if applicable)' },
+      { label: 'GWP / free gift logic applies correctly' },
+    ]},
+    { section: 'Subscription', items: [
+      { label: 'Subscribe & Save option is visible' },
+      { label: 'Recharge pricing shows correctly' },
+      { label: 'Subscription discount applied at checkout' },
+    ]},
+    { section: 'Tracking & Pixels', items: [
+      { label: 'Pixel fires on page view' },
+      { label: 'Add to cart event fires' },
+      { label: 'UTM parameters pass through to checkout' },
+    ]},
+  ],
+  collection: [
+    { section: 'Page Load', items: [
+      { label: 'Collection page loads without errors' },
+      { label: 'Correct products are showing in the collection' },
+      { label: 'Product sort order is correct' },
+      { label: 'Pagination / infinite scroll works' },
+    ]},
+    { section: 'Products', items: [
+      { label: 'Product images load on cards' },
+      { label: 'Prices and sale badges display correctly' },
+      { label: 'Product titles are correct' },
+      { label: 'Clicking card goes to correct product page' },
+    ]},
+    { section: 'Filters & Navigation', items: [
+      { label: 'Filter options work (if present)' },
+      { label: 'Collection title and description are correct' },
+      { label: 'Breadcrumbs are correct' },
+    ]},
+    { section: 'Tracking', items: [
+      { label: 'Page view pixel fires' },
+      { label: 'Collection view event fires' },
+    ]},
+  ],
+  email: [
+    { section: 'Content', items: [
+      { label: 'Subject line and preview text are correct' },
+      { label: 'Merge tags render correctly (first name, etc.)' },
+      { label: 'All copy is correct — no placeholder text', note: 'Check for "LOREM IPSUM" or template defaults' },
+      { label: 'Promotional dates and offer details are accurate' },
+      { label: 'Legal / disclaimer copy is present if needed' },
+    ]},
+    { section: 'Design', items: [
+      { label: 'Hero image loads and looks correct' },
+      { label: 'All images load (no broken images)' },
+      { label: 'Email renders well on desktop' },
+      { label: 'Email renders well on mobile' },
+      { label: 'Fonts and colors match brand guidelines' },
+    ]},
+    { section: 'Links & CTAs', items: [
+      { label: 'All CTA buttons link to correct URLs' },
+      { label: 'Unsubscribe link is present and functional' },
+      { label: 'All links are tracked with UTM parameters' },
+      { label: 'No broken / 404 links in email' },
+    ]},
+    { section: 'Compliance', items: [
+      { label: 'CAN-SPAM footer is present (address, unsubscribe)' },
+      { label: 'No "doctor-approved" claims — use "doctor-recommended" if needed' },
+      { label: 'Klaviyo send settings are correct (list/segment)' },
+      { label: 'Send time is scheduled correctly' },
+    ]},
+  ]
+};
+
+// ─── TAB SWITCHING ───────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.checklist-view').forEach(v => v.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById(`view-${tab}`).classList.add('active');
+  if (tab === 'queue') renderQueue();
+  if (tab === 'completed') renderCompleted();
+}
+
+// ─── FILTER ──────────────────────────────────────────────────────────────
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderQueue();
+}
+
+// ─── RENDER QUEUE ────────────────────────────────────────────────────────
+function renderQueue() {
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const pending = tasks.filter(t => {
+    if (t.done) return false;
+    if (activeFilter !== 'all' && t.type !== activeFilter) return false;
+    if (search && !t.name.toLowerCase().includes(search) && !t.url.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('queueGrid');
+  const empty = document.getElementById('emptyState');
+  document.getElementById('queueCount').textContent = pending.length;
+  document.getElementById('queueHeading').textContent = 'QA Queue';
+  document.getElementById('queueSub').textContent = `${pending.length} item${pending.length!==1?'s':''} in queue`;
+
+  if (!pending.length) { grid.innerHTML=''; empty.style.display='flex'; return; }
+  empty.style.display='none';
+
+  const typeIcon = { product:'📦', collection:'🗂', email:'✉️' };
+  const typeLabel = { product:'Product Page', collection:'Collection Page', email:'Email QA' };
+  const typeTag = { product:'tag-purple', collection:'tag-green', email:'tag-amber' };
+  const avatarColors = { Julina:'#6c63ff', Maulik:'#06b6d4', Manish:'#8b5cf6', Dhruv:'#f59e0b', Vivek:'#ef4444', Kezia:'#4ade80' };
+  const initials = n => n.slice(0,2).toUpperCase();
+
+  grid.innerHTML = pending.map(t => {
+    const checked = Object.values(t.checks||{}).filter(Boolean).length;
+    const total = (CHECKLISTS[t.type]||[]).reduce((a,s)=>a+s.items.length,0);
+    const pct = total ? Math.round(checked/total*100) : 0;
+    const assignees = [...(t.designers||[]), ...(t.devs||[])];
+    return `
+    <div class="qa-card" onclick="openChecklist('${t.id}')">
+      <div class="card-icon ${t.type}">${typeIcon[t.type]||'📋'}</div>
+      <div class="card-body">
+        <div class="card-name">${esc(t.name)}</div>
+        <div class="card-meta">
+          <span class="tag ${typeTag[t.type]}">${typeLabel[t.type]}</span>
+          ${t.traffic?.length ? `<span class="tag tag-gray">${t.traffic.join(', ')}</span>` : ''}
+          ${t.owner ? `<span class="tag tag-gray">${esc(t.owner)}</span>` : ''}
+          ${pct > 0 ? `<span class="tag tag-gray">${pct}% done</span>` : ''}
+          ${t.attachments?.length ? `<span class="tag tag-gray">📎 ${t.attachments.length}</span>` : ''}
+          ${t.url ? `<span class="card-url">${esc(t.url)}</span>` : ''}
+        </div>
+      </div>
+      <div class="card-assignees">
+        ${assignees.map(a=>`<div class="mini-avatar" style="background:${avatarColors[a]||'#555'}" title="${a}">${initials(a)}</div>`).join('')}
+      </div>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="icon-btn" onclick="openChecklist('${t.id}')" title="Open checklist">▶</button>
+        <button class="icon-btn danger" onclick="deleteTask('${t.id}')" title="Delete">🗑</button>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER COMPLETED ────────────────────────────────────────────────────
+function renderCompleted() {
+  const done = tasks.filter(t => t.done);
+  document.getElementById('completedSub').textContent = `${done.length} completed`;
+  const log = document.getElementById('completedLog');
+  const empty = document.getElementById('emptyCompleted');
+  if (!done.length) { log.innerHTML=''; empty.style.display='flex'; return; }
+  empty.style.display='none';
+  const typeIcon = { product:'📦', collection:'🗂', email:'✉️' };
+  log.innerHTML = done.map(t=>`
+    <div class="log-card">
+      <div class="log-icon">${typeIcon[t.type]||'📋'}</div>
+      <div class="log-body">
+        <div class="log-name">${esc(t.name)}</div>
+        <div class="log-meta">${t.url || '—'} · Completed ${t.completedDate||t.date||''}</div>
+      </div>
+      <div class="log-badge">✓ Done</div>
+      <div style="display:flex;gap:4px">
+        <button class="icon-btn" onclick="undoTask('${t.id}')" title="Move back to queue">↩</button>
+        <button class="icon-btn danger" onclick="deleteTask('${t.id}')" title="Delete">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// ─── CHECKLIST ───────────────────────────────────────────────────────────
+function openChecklist(id) {
+  activeTaskId = id;
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  // hide views
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  // show checklist
+  document.getElementById('checklistView').classList.add('active');
+  document.getElementById('clTitle').textContent = t.name;
+  const typeLabel = { product:'Product Page', collection:'Collection Page', email:'Email QA' };
+  document.getElementById('clMeta').textContent = `${typeLabel[t.type]||t.type}${t.owner?' · '+t.owner:''}${t.traffic?.length?' · '+t.traffic.join(', '):''}`;
+  const pageLink = document.getElementById('clPageLink');
+  if (t.url) { pageLink.href=t.url; pageLink.style.display='inline-flex'; } else { pageLink.style.display='none'; }
+
+  // Render task-specific ref links
+  const refContainer = document.getElementById('clRefLinks');
+  if (t.refs && t.refs.length) {
+    const linkEmojis = { figma:'🎨', pricing:'💰', figm:'🎨', docs:'📄', drive:'📁', debug:'🛒', cart:'🛒', common:'📋', error:'📋' };
+    function refEmoji(urlOrLabel) {
+      const s = (urlOrLabel||'').toLowerCase();
+      if (s.includes('figma')) return '🎨';
+      if (s.includes('pricing') || s.includes('sheet')) return '💰';
+      if (s.includes('cart') || s.includes('debug')) return '🛒';
+      if (s.includes('error') || s.includes('common')) return '📋';
+      if (s.includes('drive')) return '📁';
+      return '🔗';
+    }
+    refContainer.innerHTML = t.refs.map((r, i) => {
+      // refs can be strings (URL) or objects {label, url}
+      const url = typeof r === 'object' ? r.url : r;
+      const label = typeof r === 'object' ? r.label : `Ref ${i+1}`;
+      return `<a href="${esc(url)}" target="_blank" class="quick-link">${refEmoji(url+label)} ${esc(label)}</a>`;
+    }).join('');
+    refContainer.style.display = 'flex';
+  } else {
+    refContainer.innerHTML = '';
+    refContainer.style.display = 'none';
+  }
+
+  document.getElementById('clNotes').value = t.notes||'';
+  renderChecklist(t);
+  renderAttachments(t);
+  updateDoneBtn(t);
+}
+
+function renderChecklist(t) {
+  if (!t.checks) t.checks = {};
+  const sections = CHECKLISTS[t.type] || [];
+  const total = sections.reduce((a,s)=>a+s.items.length,0);
+  const checked = Object.values(t.checks).filter(Boolean).length;
+  const pct = total ? Math.round(checked/total*100) : 0;
+
+  // update circle
+  const arc = document.getElementById('progressArc');
+  const circumference = 138.2;
+  arc.style.strokeDashoffset = circumference - (pct/100*circumference);
+  document.getElementById('progressPct').textContent = pct+'%';
+
+  const container = document.getElementById('checklistItems');
+  container.innerHTML = sections.map((sec,si)=>`
+    <div class="section-group">
+      <div class="section-group-title">${sec.section}</div>
+      ${sec.items.map((item,ii)=>{
+        const key = `${si}_${ii}`;
+        const done = !!t.checks[key];
+        return `<div class="check-item ${done?'checked':''}" onclick="toggleCheck('${t.id}','${key}',this)">
+          <div class="check-box"><span class="check-tick">✓</span></div>
+          <div>
+            <div class="check-label">${esc(item.label)}</div>
+            ${item.note?`<div class="check-note">${esc(item.note)}</div>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+function toggleCheck(id, key, el) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  t.checks[key] = !t.checks[key];
+  el.classList.toggle('checked', t.checks[key]);
+  save();
+  renderChecklist(t);
+}
+
+function saveNotes() {
+  const t = tasks.find(x=>x.id===activeTaskId);
+  if (!t) return;
+  t.notes = document.getElementById('clNotes').value;
+  save();
+}
+
+function toggleDone() {
+  const t = tasks.find(x=>x.id===activeTaskId);
+  if (!t) return;
+  t.done = !t.done;
+  if (t.done) t.completedDate = today();
+  save();
+  updateDoneBtn(t);
+}
+
+function updateDoneBtn(t) {
+  const btn = document.getElementById('doneBtn');
+  if (t.done) { btn.textContent='↩ Mark as Incomplete'; btn.classList.add('undo'); }
+  else { btn.textContent='✓ Mark as Complete'; btn.classList.remove('undo'); }
+}
+
+function backToQueue() {
+  document.getElementById('checklistView').classList.remove('active');
+  document.getElementById('view-queue').classList.add('active');
+  document.querySelectorAll('.tab-btn')[0].classList.add('active');
+  renderQueue();
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('fName').focus();
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function handleOverlayClick(e) { if (e.target===document.getElementById('modalOverlay')) closeModal(); }
+
+function selectPill(groupId, el) {
+  document.querySelectorAll(`#${groupId} .pill`).forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function togglePill(el) { el.classList.toggle('selected'); }
+function toggleAvatar(el, groupId) { el.classList.toggle('selected'); }
+
+function getPillValues(groupId) {
+  return [...document.querySelectorAll(`#${groupId} .pill.selected, #${groupId} .avatar-pill.selected`)].map(p=>p.dataset.val).filter(Boolean);
+}
+
+function addUrl() {
+  const list = document.getElementById('urlList');
+  const row = document.createElement('div'); row.className='url-row';
+  row.innerHTML=`<input class="field-input" placeholder="https://..."/><button class="url-remove" onclick="removeUrl(this)">×</button>`;
+  list.appendChild(row);
+}
+function removeUrl(btn) {
+  const row = btn.closest('.url-row');
+  const list = document.getElementById('urlList');
+  if (list.children.length > 1) row.remove();
+  else row.querySelector('input').value='';
+}
+
+function saveTask() {
+  const name = document.getElementById('fName').value.trim();
+  const url = document.getElementById('fUrl').value.trim();
+  if (!name) { document.getElementById('fName').focus(); document.getElementById('fName').style.borderColor='var(--danger)'; return; }
+  document.getElementById('fName').style.borderColor='';
+
+  const type = document.querySelector('#typeGroup .pill.selected')?.dataset?.val || 'product';
+  const traffic = getPillValues('trafficGroup');
+  const designers = getPillValues('designerGroup');
+  const devs = getPillValues('devGroup');
+  const owner = document.getElementById('fOwner').value;
+  const refs = [...document.querySelectorAll('#urlList input')].map(i=>i.value.trim()).filter(Boolean);
+
+  const task = { id: uid(), name, url, type, traffic, designers, devs, owner, refs, date: today(), checks:{}, notes:'', done:false };
+  tasks.unshift(task);
+  save();
+  closeModal();
+  // reset form
+  document.getElementById('fName').value='';
+  document.getElementById('fUrl').value='';
+  document.getElementById('fOwner').value='';
+  document.querySelectorAll('#typeGroup .pill').forEach((p,i)=>p.classList.toggle('selected',i===0));
+  document.querySelectorAll('#trafficGroup .pill, #designerGroup .avatar-pill, #devGroup .avatar-pill').forEach(p=>p.classList.remove('selected'));
+  document.getElementById('urlList').innerHTML=`<div class="url-row"><input class="field-input" placeholder="https://docs.google.com/..."/><button class="url-remove" onclick="removeUrl(this)">×</button></div>`;
+  renderQueue();
+  openChecklist(task.id);
+}
+
+function deleteTask(id) {
+  if (!confirm('Delete this QA task?')) return;
+  tasks = tasks.filter(t=>t.id!==id);
+  save();
+  renderQueue();
+  renderCompleted();
+}
+
+function undoTask(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  t.done = false;
+  t.completedDate = null;
+  save();
+  renderCompleted();
+}
+
+// ─── EDIT MODAL ──────────────────────────────────────────────────────────
+function openEditModal() {
+  const t = tasks.find(x=>x.id===activeTaskId);
+  if (!t) return;
+  document.getElementById('eName').value = t.name;
+  document.getElementById('eUrl').value = t.url||'';
+  document.getElementById('eOwner').value = t.owner||'';
+  document.getElementById('eDate').value = t.date||today();
+  document.getElementById('editOverlay').classList.add('open');
+}
+function closeEditModal() { document.getElementById('editOverlay').classList.remove('open'); }
+function handleEditOverlayClick(e) { if (e.target===document.getElementById('editOverlay')) closeEditModal(); }
+function saveEdit() {
+  const t = tasks.find(x=>x.id===activeTaskId);
+  if (!t) return;
+  t.name = document.getElementById('eName').value.trim() || t.name;
+  t.url = document.getElementById('eUrl').value.trim();
+  t.owner = document.getElementById('eOwner').value;
+  t.date = document.getElementById('eDate').value;
+  save();
+  closeEditModal();
+  openChecklist(activeTaskId);
+}
+
+// ─── ATTACHMENTS ─────────────────────────────────────────────────────────
+function handleFileSelect(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(f => readAndStoreFile(f));
+  e.target.value = ''; // reset so same file can be re-added
+}
+
+function readAndStoreFile(file) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const t = tasks.find(x => x.id === activeTaskId);
+    if (!t) return;
+    if (!t.attachments) t.attachments = [];
+    t.attachments.push({
+      id: uid(),
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      data: ev.target.result, // base64 data URL
+      addedAt: today()
+    });
+    save();
+    renderAttachments(t);
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderAttachments(t) {
+  const list = document.getElementById('attachList');
+  if (!list) return;
+  const attachments = t.attachments || [];
+  if (!attachments.length) {
+    list.innerHTML = `
+      <div class="attach-drop-zone" id="attachDropZone" onclick="document.getElementById('attachInput').click()">
+        <div class="attach-drop-zone-icon">📁</div>
+        <div>Drop files here or click to upload</div>
+        <div style="margin-top:4px;font-size:11px;">Images, PDFs, docs, spreadsheets</div>
+      </div>`;
+    setupDropZone();
+    return;
+  }
+
+  function fileIcon(type) {
+    if (type.startsWith('image/')) return '🖼️';
+    if (type.includes('pdf')) return '📄';
+    if (type.includes('sheet') || type.includes('csv') || type.includes('excel')) return '📊';
+    if (type.includes('word') || type.includes('doc')) return '📝';
+    if (type.includes('zip')) return '🗜️';
+    return '📎';
+  }
+  function fmtSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/(1024*1024)).toFixed(1) + ' MB';
+  }
+
+  list.innerHTML = attachments.map(a => {
+    const isImage = a.type && a.type.startsWith('image/');
+    const thumb = isImage
+      ? `<img class="attach-thumb" src="${a.data}" alt="${esc(a.name)}" onclick="previewAttachment('${a.id}')" style="cursor:pointer"/>`
+      : `<div class="attach-thumb-icon">${fileIcon(a.type)}</div>`;
+    return `
+    <div class="attach-item" id="att_${a.id}">
+      ${thumb}
+      <div class="attach-info">
+        <div class="attach-name" title="${esc(a.name)}">${esc(a.name)}</div>
+        <div class="attach-meta">${fmtSize(a.size)} · ${a.addedAt}</div>
+      </div>
+      <div class="attach-actions">
+        <button class="icon-btn" onclick="downloadAttachment('${a.id}')" title="Download">⬇</button>
+        <button class="icon-btn danger" onclick="deleteAttachment('${a.id}')" title="Remove">🗑</button>
+      </div>
+    </div>`;
+  }).join('') + `
+    <button class="attach-btn" style="margin-top:6px;width:100%;justify-content:center;" onclick="document.getElementById('attachInput').click()">+ Add another file</button>`;
+
+  setupDropZone();
+}
+
+function deleteAttachment(attId) {
+  const t = tasks.find(x => x.id === activeTaskId);
+  if (!t) return;
+  t.attachments = (t.attachments || []).filter(a => a.id !== attId);
+  save();
+  renderAttachments(t);
+}
+
+function downloadAttachment(attId) {
+  const t = tasks.find(x => x.id === activeTaskId);
+  if (!t) return;
+  const a = (t.attachments || []).find(x => x.id === attId);
+  if (!a) return;
+  const link = document.createElement('a');
+  link.href = a.data;
+  link.download = a.name;
+  link.click();
+}
+
+function previewAttachment(attId) {
+  const t = tasks.find(x => x.id === activeTaskId);
+  if (!t) return;
+  const a = (t.attachments || []).find(x => x.id === attId);
+  if (!a) return;
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;backdrop-filter:blur(4px)';
+  overlay.onclick = () => document.body.removeChild(overlay);
+  const img = document.createElement('img');
+  img.src = a.data;
+  img.style.cssText = 'max-width:90vw;max-height:90vh;border-radius:10px;box-shadow:0 24px 80px rgba(0,0,0,0.6)';
+  overlay.appendChild(img);
+  document.body.appendChild(overlay);
+}
+
+function setupDropZone() {
+  const zone = document.getElementById('attachDropZone');
+  if (!zone) return;
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    Array.from(e.dataTransfer.files).forEach(f => readAndStoreFile(f));
+  });
+}
+
+// ─── CSV EXPORT ──────────────────────────────────────────────────────────
+function exportCSV() {
+  const headers = ['Name','URL','Type','Owner','Traffic','Designers','Dev QA','Date','Status','Progress','Notes'];
+  const rows = tasks.map(t=>{
+    const sections = CHECKLISTS[t.type]||[];
+    const total = sections.reduce((a,s)=>a+s.items.length,0);
+    const checked = Object.values(t.checks||{}).filter(Boolean).length;
+    return [t.name, t.url, t.type, t.owner, (t.traffic||[]).join(';'), (t.designers||[]).join(';'), (t.devs||[]).join(';'), t.date, t.done?'Completed':'In Queue', `${checked}/${total}`, (t.notes||'').replace(/\n/g,' ')];
+  });
+  const csv = [headers, ...rows].map(r=>r.map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = `inno-qa-export-${today()}.csv`;
+  a.click();
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ─── INIT ────────────────────────────────────────────────────────────────
+(function seedMigratedData() {
+  if (tasks.length > 0) return;
+  const CE='https://docs.google.com/document/d/18JKEgWrE2cENbBcWvXd_ocRz9-QRh6MDdq69MrcMgx8/edit?tab=t.0';
+  const EP='https://drive.google.com/file/d/1EbHCi1BbFckZ4QccNPrdom5pCIO4NXiE/view?usp=sharing';
+  const CD='https://www.innosupps.com/pages/cart-debug';
+  const DG='https://drive.google.com/file/d/1BOBcpjws1FUmwPnkI6bHtJIpJSsE0sy6/view?usp=sharing';
+  const std=(lp)=>[{label:'Live Page',url:lp},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}];
+  const migrated = [
+    // ── QUEUE (17 active) ─────────────────────────────────────────────
+    {id:'1780444402544',name:'Inno Shred GLP-1',type:'product',url:'https://www.innosupps.com/products/inno-shred-glp1-ab-sf-v5',owner:'Retention',traffic:[],designers:['Julina','Maulik'],devs:['Dhruv','Vivek','Kezia'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/inno-shred-glp1-ab-sf-v5'},{label:'Figma',url:'https://www.figma.com/design/Xl46FkiWbA1nw8000u7N6w/Inno-Shred-GLP-1?node-id=215-2&p=f&t=xYi3mUvT4YZzeNti-0'},{label:'Pricing',url:'https://docs.google.com/spreadsheets/d/1ZUIhAn3VQdn2Hd8xwRpekxQO5qpoBBpsltzfjcBmeJM/edit?gid=1332946910#gid=1332946910'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-06-02',checks:{},notes:'',done:false},
+    {id:'q_lyte_shred_0527',name:'Lyte Shred\u2122',type:'product',url:'https://www.innosupps.com/products/lyte-shred',owner:'',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:std('https://www.innosupps.com/products/lyte-shred'),date:'2026-05-27',checks:{},notes:'',done:false},
+    {id:'q_night_shred_black_offer_0522',name:'night-shred-black-offer-e',type:'product',url:'https://www.innosupps.com/products/night-shred-black',owner:'',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:std('https://www.innosupps.com/products/night-shred-black'),date:'2026-05-22',checks:{},notes:'',done:false},
+    {id:'q_inno_fiber_0519',name:'inno fiber+',type:'product',url:'https://www.innosupps.com/products/inno-fiber',owner:'',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:std('https://www.innosupps.com/products/inno-fiber'),date:'2026-05-19',checks:{},notes:'',done:false},
+    {id:'q_memorial_day_email_0519',name:'Memorial Day Weekend',type:'email',url:'',owner:'Retention',traffic:[],designers:[],devs:['Kezia'],refs:[{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-19',checks:{},notes:'',done:false},
+    {id:'q_lyte_shred_retention_0518',name:'Lyte Shred\u2122',type:'product',url:'https://www.innosupps.com/products/lyte-shred',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:std('https://www.innosupps.com/products/lyte-shred'),date:'2026-05-18',checks:{},notes:'',done:false},
+    {id:'q_night_shred_glp1_liveqa_0511',name:'Night Shred GLP-1 - Live QA',type:'product',url:'https://www.innosupps.com/products/night-shred-glp1',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/night-shred-glp1'},{label:'Figma',url:'https://www.figma.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-11',checks:{},notes:'',done:false},
+    {id:'q_v2k_al_0429',name:'V2K - AL',type:'product',url:'https://www.innosupps.com',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com'},{label:'Monday Board',url:'https://monday.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:false},
+    {id:'q_shilajit_0507',name:'Shilajit Synergy\u2122',type:'product',url:'https://www.innosupps.com/products/shilajit-synergy',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:std('https://www.innosupps.com/products/shilajit-synergy'),date:'2026-05-07',checks:{},notes:'',done:false},
+    {id:'q_night_shred_og_alpha_lion_0429',name:'Night Shred - OG Alpha Lion',type:'product',url:'https://www.innosupps.com/products/night-shred',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/night-shred'},{label:'Figma',url:'https://www.figma.com'},{label:'Project Doc',url:'https://docs.google.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:false},
+    {id:'q_inno_cleanse_glp1_0429',name:'Inno Cleanse - GLP-1 Companion',type:'product',url:'https://www.innosupps.com/products/inno-cleanse',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/inno-cleanse'},{label:'Figma',url:'https://www.figma.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:false},
+    {id:'q_inno_shred_glp1_alpha_lion_0429',name:'Inno Shred GLP-1 - Alpha Lion',type:'product',url:'https://www.innosupps.com/products/inno-shred-glp1',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/inno-shred-glp1'},{label:'Monday Board',url:'https://monday.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:false},
+    {id:'q_nitro_wood_magnum_sex_drive_0429',name:'Nitro Wood Magnum - Sex Drive',type:'product',url:'https://www.innosupps.com/products/nitro-wood-magnum',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/nitro-wood-magnum'},{label:'Figma',url:'https://www.figma.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:false},
+    {id:'q_inno_cleanse_ab_v1_0429',name:'Inno Cleanse - A/B v1',type:'product',url:'https://www.innosupps.com/products/inno-cleanse',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/inno-cleanse'},{label:'Monday Board',url:'https://monday.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:false},
+    {id:'q_inno_cleanse_ab_v2_0429',name:'Inno Cleanse - A/B v2',type:'product',url:'https://www.innosupps.com/products/inno-cleanse',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/inno-cleanse'},{label:'Monday Board',url:'https://monday.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:false},
+    {id:'q_volcarn_2000_0427',name:'Volcarn 2000',type:'product',url:'https://www.innosupps.com/products/volcarn-2000',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/volcarn-2000'},{label:'Figma',url:'https://www.figma.com'},{label:'Pricing',url:'https://docs.google.com/spreadsheets'}],date:'2026-04-27',checks:{},notes:'',done:false},
+    // ── COMPLETED (21 sessions) ───────────────────────────────────────
+    {id:'c_inno_shred_glp1_0529',name:'Inno Shred GLP-1',type:'product',url:'https://www.innosupps.com/products/inno-shred-glp1',owner:'Retention',traffic:[],designers:['Maulik'],devs:['Dhruv'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/inno-shred-glp1'},{label:'Figma',url:'https://www.figma.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-29',checks:{},notes:'',done:true,completedDate:'2026-05-29'},
+    {id:'c_memorial_day_email_0515',name:'Memorial Day Weekend Email',type:'collection',url:'',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Pricing',url:'https://docs.google.com/spreadsheets'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-15',checks:{},notes:'',done:true,completedDate:'2026-05-15'},
+    {id:'c_memorial_day_google_0515',name:'Memorial Day Weekend Google',type:'collection',url:'',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Pricing',url:'https://docs.google.com/spreadsheets'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-15',checks:{},notes:'',done:true,completedDate:'2026-05-15'},
+    {id:'c_memorial_day_fb_0515',name:'Memorial Day Weekend FB',type:'collection',url:'',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Pricing',url:'https://docs.google.com/spreadsheets'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-15',checks:{},notes:'',done:true,completedDate:'2026-05-15'},
+    {id:'c_memorial_day_weekend_0515',name:'Memorial Day Weekend',type:'collection',url:'',owner:'Retention',traffic:[],designers:['Julina','Maulik'],devs:['Dhruv','Vivek'],refs:[{label:'Pricing',url:'https://docs.google.com/spreadsheets'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-15',checks:{},notes:'',done:true,completedDate:'2026-05-15'},
+    {id:'c_mind_body_mushroom_0513',name:'Mind-Body Mushroom Collection',type:'product',url:'https://www.innosupps.com',owner:'Retention',traffic:[],designers:['Julina','Maulik'],devs:[],refs:[{label:'Live Page',url:'https://www.innosupps.com'},{label:'Figma',url:'https://www.figma.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-13',checks:{},notes:'',done:true,completedDate:'2026-05-13'},
+    {id:'c_summer_shred_special_0511',name:'Summer Shred Special',type:'collection',url:'https://www.innosupps.com',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:[{label:'Pricing',url:'https://docs.google.com/spreadsheets'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-11',checks:{},notes:'',done:true,completedDate:'2026-05-11'},
+    {id:'c_tbg_fb_seed_glp_0508',name:'TBG - FB - Seed (GLP ver)',type:'product',url:'https://www.innosupps.com',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-08',checks:{},notes:'',done:true,completedDate:'2026-05-08'},
+    {id:'c_nwm_fb_erodus_0508',name:'NWM - FB - Erodus Interstitial',type:'product',url:'https://www.innosupps.com',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Figma',url:'https://www.figma.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-08',checks:{},notes:'',done:true,completedDate:'2026-05-08'},
+    {id:'c_glp1_ss_al_0508',name:'GLP1 SS - AL',type:'product',url:'https://www.innosupps.com',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Figma',url:'https://www.figma.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-08',checks:{},notes:'',done:true,completedDate:'2026-05-08'},
+    {id:'c_isg_bioma_quiz_0506',name:'ISG Bioma Quiz',type:'product',url:'https://www.innosupps.com',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Figma',url:'https://www.figma.com'},{label:'Pricing',url:'https://docs.google.com/spreadsheets'},{label:'after results page',url:'https://www.innosupps.com'},{label:'results page',url:'https://www.innosupps.com'},{label:'Upsells',url:'https://www.innosupps.com'},{label:'Common Errors',url:CE},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-06',checks:{},notes:'',done:true,completedDate:'2026-05-06'},
+    {id:'c_mothers_day_collection_0424',name:"Mother's Day Collection",type:'collection',url:'https://www.innosupps.com',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:[{label:'Live Page',url:'https://www.innosupps.com'}],date:'2026-04-24',checks:{},notes:'',done:true,completedDate:'2026-04-24'},
+    {id:'c_cinco_de_mayo_email_0501',name:'Cinco De Mayo Email',type:'email',url:'',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:[{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-01',checks:{},notes:'',done:true,completedDate:'2026-05-01'},
+    {id:'c_magic_dust_0501',name:'Magic Dust',type:'product',url:'https://www.innosupps.com/products/magic-dust',owner:'Retention',traffic:[],designers:['Julina'],devs:['Kezia'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/magic-dust'},{label:'Figma',url:'https://www.figma.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-01',checks:{},notes:'',done:true,completedDate:'2026-05-01'},
+    {id:'c_magic_dust_0506',name:'Magic Dust',type:'product',url:'https://www.innosupps.com/products/magic-dust',owner:'Retention',traffic:[],designers:[],devs:['Dhruv','Vivek','Kezia'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/magic-dust'},{label:'Reference',url:'https://www.innosupps.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-05-06',checks:{},notes:'',done:true,completedDate:'2026-05-06'},
+    {id:'c_idfh_fb_offer_0429',name:'IDFH (fb-offer)',type:'product',url:'https://www.innosupps.com',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Monday Board',url:'https://monday.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:true,completedDate:'2026-04-29'},
+    {id:'c_idfh_fb_offer_s_0429',name:'IDFH (fb-offer-s)',type:'product',url:'https://www.innosupps.com',owner:'Performance Marketing',traffic:[],designers:[],devs:['Dhruv','Vivek'],refs:[{label:'Monday Board',url:'https://monday.com'},{label:'Common Errors',url:CE},{label:'Errors PDF',url:EP},{label:'Cart Debug',url:CD},{label:'Debug Guide',url:DG}],date:'2026-04-29',checks:{},notes:'',done:true,completedDate:'2026-04-29'},
+    {id:'c_summer_shred_kickoff_0424',name:'Summer Shred KickOff',type:'collection',url:'https://www.innosupps.com',owner:'Retention',traffic:[],designers:[],devs:['Kezia'],refs:[{label:'Live Page',url:'https://www.innosupps.com'},{label:'Collection Order',url:'https://www.innosupps.com'}],date:'2026-04-24',checks:{},notes:'',done:true,completedDate:'2026-04-24'},
+    {id:'c_creatine_monohydrate_0424',name:'Creatine Monohydrate',type:'product',url:'https://www.innosupps.com/products/creatine-monohydrate',owner:'Performance Marketing',traffic:[],designers:[],devs:['Kezia'],refs:[{label:'Live Page',url:'https://www.innosupps.com/products/creatine-monohydrate'},{label:'Pricing',url:'https://docs.google.com/spreadsheets'}],date:'2026-04-24',checks:{},notes:'',done:true,completedDate:'2026-04-24'},
+  ];
+  tasks = migrated;
+  save();
+})();
+renderQueue();
+</script>
+</body>
+</html>
